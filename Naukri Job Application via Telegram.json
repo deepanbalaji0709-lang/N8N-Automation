@@ -1,0 +1,378 @@
+{
+  "name": "Naukri Job Application via Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "d1c50db4-af9a-47bd-93ff-65a463d772d7",
+      "name": "Telegram Bot",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        304
+      ],
+      "webhookId": "deb3cbbc-064c-4429-ba54-e8e76ca7b0f5",
+      "credentials": {
+        "telegramApi": {
+          "id": "D6JzIsVe5HnouYGH",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "chatId",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "number"
+            },
+            {
+              "id": "2",
+              "name": "userName",
+              "value": "={{ $json.message.chat.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "messageText",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2b759959-df9d-4ec2-aa93-76dd2475c39d",
+      "name": "Extract Job Details",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        352,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.naukri.com/nlogin/login?URL=https://www.naukri.com/mnjuser/homepage",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "keywords",
+              "value": "={{ $json.messageText }}"
+            },
+            {
+              "name": "location",
+              "value": "India"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "06881d11-1320-494e-b177-d698833bb811",
+      "name": "Search Naukri Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        800,
+        224
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "VXvEVgK7sVj8VyPT",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "u9CKz3aQTsb5IN5y",
+          "mode": "list",
+          "cachedResultName": "nakuri",
+          "cachedResultUrl": "/projects/MNbP6Qof8ScHwELH/datatables/u9CKz3aQTsb5IN5y"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chatId": "={{ $(\"Extract Job Details\").item.json.chatId }}",
+            "userName": "={{ $(\"Extract Job Details\").item.json.userName }}",
+            "jobTitle": "={{ $json.jobs[0].title }}",
+            "company": "={{ $json.jobs[0].company }}",
+            "location": "={{ $json.jobs[0].location }}",
+            "jobUrl": "={{ $json.jobs[0].url }}",
+            "appliedAt": "={{ $(\"Extract Job Details\").item.json.timestamp }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chatId",
+              "displayName": "chatId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "userName",
+              "displayName": "userName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "jobTitle",
+              "displayName": "jobTitle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "jobUrl",
+              "displayName": "jobUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "appliedAt",
+              "displayName": "appliedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "217c378c-9921-4afa-9136-f16a015740fe",
+      "name": "Save Application",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Extract Job Details\").item.json.chatId }}",
+        "text": "=Application submitted!\n\nJob: {{ $(\"Search Naukri Jobs\").item.json.jobs[0].title }}\nCompany: {{ $(\"Search Naukri Jobs\").item.json.jobs[0].company }}\nLocation: {{ $(\"Search Naukri Jobs\").item.json.jobs[0].location }}\n\nGood luck! 🎉",
+        "additionalFields": {}
+      },
+      "id": "23762855-8f5d-48f6-b9e0-906daa63af08",
+      "name": "Send Confirmation",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1840,
+        128
+      ],
+      "webhookId": "96f676bd-5649-45cc-b508-0b04c6d2d847",
+      "credentials": {
+        "telegramApi": {
+          "id": "D6JzIsVe5HnouYGH",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messageText }}",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        464,
+        288
+      ],
+      "id": "e5a89d6d-f22e-4846-bfe4-87ea164e1c03",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-safeguard-20b",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        416,
+        496
+      ],
+      "id": "b18716bf-6278-4760-8a03-39bbaf1970a3",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "qQtNvKMRUbvn8wwL",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n    \"chatId\": 8872569534,\n    \"userName\": \"Deepan Balaji\",\n    \"searchID\": \"Automation Testing\",\n    \"messageText\": \"Apply for qa automation testing jobs in Chennai on nakuri which has 5+ years of experience\",\n    \"timestamp\": \"2026-05-19T10:18:57.209+05:30\"\n  }\n]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        496
+      ],
+      "id": "ff0b559a-c7a5-4a70-be73-2a5c15cde9a0",
+      "name": "Structured Output Parser"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Bot": {
+      "main": [
+        [
+          {
+            "node": "Extract Job Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Job Details": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Naukri Jobs": {
+      "main": [
+        [
+          {
+            "node": "Save Application",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Application": {
+      "main": [
+        [
+          {
+            "node": "Send Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Search Naukri Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6704473d-3ec3-438f-b478-d71b2fa58f64",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e46b1c33a6f81e8f700aa237dae7840a654c760ceb0667c8fba7ec6435a848b1"
+  },
+  "id": "Cpnr4LOYLqnh6jiT",
+  "tags": []
+}
