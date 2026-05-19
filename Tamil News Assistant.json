@@ -1,0 +1,264 @@
+{
+  "name": "Tamil News Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "7bc1eee1-5b6f-47dc-8596-a2e4f58fab13",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        400
+      ],
+      "webhookId": "18201583-8b23-42e2-8b0c-3556920c0b2b",
+      "credentials": {
+        "telegramApi": {
+          "id": "D6JzIsVe5HnouYGH",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=",
+        "options": {
+          "systemMessage": "You are a helpful Tamil news assistant. Use the Tamil News Search tool to fetch the latest news from Tamil news channels and social media trends in Tamil Nadu, India. Provide concise summaries in English with key highlights. When users ask for news, search for \"latest Tamil news Tamil Nadu India\" or specific topics they mention. Focus on current events, trending topics, and important updates from Tamil media sources.",
+          "maxIterations": 5
+        }
+      },
+      "id": "3e398b15-21db-40b0-9f4e-8ec4d1b937ab",
+      "name": "Tamil News Assistant",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        752,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "7d8c78d2-f2e9-48d4-8caa-74d177ba6d3c",
+      "name": "Send Telegram Response",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1152,
+        304
+      ],
+      "webhookId": "5eeb1a41-ef96-4222-84b0-0a7878ab4dc4",
+      "credentials": {
+        "telegramApi": {
+          "id": "D6JzIsVe5HnouYGH",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "0d19bfd1-bdf8-4112-aa33-66ac368cdba1",
+      "name": "Daily News Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        176,
+        128
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "chatInput",
+              "value": "Give me a comprehensive daily digest of Tamil news including top headlines, trending topics on social media, and important updates from Tamil Nadu",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "106f2860-fb4c-47d2-a132-30468a656740",
+      "name": "Prepare Daily Digest",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        528,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "db3e78af-0c34-4b7e-b818-777ec50fcfc9",
+      "name": "Send Daily Digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1152,
+        496
+      ],
+      "webhookId": "d6c337f3-018f-4f34-9499-8c5ae9b9ac39",
+      "credentials": {
+        "telegramApi": {
+          "id": "D6JzIsVe5HnouYGH",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Tamil News Assistant\n\nThis workflow provides two ways to get Tamil news:\n\n1. **On-Demand**: Message the Telegram bot anytime to get latest news\n2. **Daily Digest**: Automatic news summary every morning at 8 AM",
+        "height": 500,
+        "width": 300,
+        "color": 2
+      },
+      "id": "6460cad7-91e7-415b-a315-07b8f83c1961",
+      "name": "Sticky Note bc076072",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup Instructions\n\n1. Create a Telegram bot via @BotFather\n2. Get your Chat ID from @get_id_bot\n3. Add credentials for Telegram, OpenAI, and Perplexity\n4. Set your Chat ID in \"Send Daily Digest\" node",
+        "height": 200,
+        "width": 300,
+        "color": 4
+      },
+      "id": "c3db9481-f696-4cc9-bcfc-d7a853130b8c",
+      "name": "Sticky Note 43d80ed7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        608,
+        608
+      ],
+      "id": "289f5930-9aea-4afa-9b0e-3d8003bf68a5",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "qQtNvKMRUbvn8wwL",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Daily Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tamil News Assistant": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Response",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Daily Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily News Schedule": {
+      "main": [
+        []
+      ]
+    },
+    "Prepare Daily Digest": {
+      "main": [
+        [
+          {
+            "node": "Tamil News Assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Tamil News Assistant",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "availableInMCP": false
+  },
+  "versionId": "72357ca8-4a77-4df9-9135-38106fc57b86",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e46b1c33a6f81e8f700aa237dae7840a654c760ceb0667c8fba7ec6435a848b1"
+  },
+  "id": "IjTvZVjidirlCRl5",
+  "tags": []
+}
